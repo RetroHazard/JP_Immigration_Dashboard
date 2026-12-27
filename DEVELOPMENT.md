@@ -30,7 +30,7 @@ Comprehensive guide for setting up, running, and developing the Japan Immigratio
 ### Optional
 
 - **VS Code** — Recommended editor
-  - Extensions: ESLint, Prettier, TypeScript
+  - Extensions: Oxc (runs Oxlint), Prettier
 - **Docker** — For containerized development (optional)
 
 ## Installation
@@ -53,7 +53,7 @@ This installs all dependencies from `package-lock.json` (locked versions for con
 ### 3. Verify Installation
 
 ```bash
-npm run lint        # Check that ESLint works
+npm run lint        # Check that Oxlint works
 npm run typecheck   # Check that TypeScript resolves
 npm test            # Verify tests run
 npm run build       # Ensure production build succeeds
@@ -410,7 +410,7 @@ JP_Immigration_Dashboard/
 ├── package.json                   # Dependencies and scripts
 ├── tsconfig.json                  # TypeScript config
 ├── next.config.ts                 # Next.js config (static export)
-├── eslint.config.mjs              # Flat ESLint config
+├── .oxlintrc.json                 # Oxlint config
 ├── vitest.config.ts               # Vitest config
 ├── .prettierrc                    # Prettier config
 └── README.md                      # Project overview
@@ -427,7 +427,7 @@ they cover, in `src/` and in `scripts/` alike, so the tree names the folder rath
 
 - **Next.js 16** (`16.4.3`) — React framework, built as a static export (`output: 'export'`)
 - **React 19** (`^19.3.1`) — Component library
-- **TypeScript 5.9** (`^5.9.2`) — Strict-mode, type-safe JavaScript
+- **TypeScript 7.1** (`^7.1.2`) — Strict-mode, type-safe JavaScript
 
 ### Styling
 
@@ -457,9 +457,8 @@ they cover, in `src/` and in `scripts/` alike, so the tree names the folder rath
 
 - **Vitest 5** (`^5.0.5`) — Unit testing framework (jsdom environment)
 - **@testing-library/react** — Component testing utilities
-- **ESLint 9** (`9.39.2`) — Flat config (`eslint.config.mjs`), extending `eslint-config-next/core-web-vitals` natively
+- **Oxlint** (`1.99.0`) — Linting, configured in `.oxlintrc.json`. The rules mirror `eslint-config-next/core-web-vitals`, plus import sorting, unused-import removal and the hardcoded-text guard. It parses TypeScript itself, so it does not depend on the `typescript` version; typescript-eslint does not support TypeScript 7
 - **Prettier 3** (`^3.9.10`) — Code formatting, with `prettier-plugin-tailwindcss`
-- **TypeScript ESLint** — Type-aware linting
 
 ### Build & Deployment
 
@@ -623,7 +622,7 @@ Styles use Tailwind CSS classes:
 </div>
 ```
 
-### Fixing ESLint Errors
+### Fixing Lint Errors
 
 ```bash
 # See all errors
@@ -650,16 +649,15 @@ npm test -- src/utils/__tests__/calculateEstimates.test.ts
 
 #### Dependency Pinning Strategy
 
-Some critical dependencies (the Next.js ecosystem, TypeScript ESLint, ESLint itself) are **pinned to exact versions** to ensure:
+Some critical dependencies (the Next.js ecosystem, Oxlint) are **pinned to exact versions** to ensure:
 - **Stability** — Consistent behavior across all environments
 - **Reproducibility** — Same versions in CI/CD and local development
 - **Security** — Controlled updates for security-critical packages
 
 Pinned packages:
 - `next` — Core framework stability
-- `@next/third-parties`, `@next/eslint-plugin-next`, `eslint-config-next` — Next.js ecosystem
-- `@typescript-eslint/eslint-plugin`, `@typescript-eslint/parser` — Type-aware linting
-- `eslint` — Code quality enforcement
+- `@next/third-parties` — Next.js ecosystem
+- `oxlint` — Code quality enforcement. Its JS plugin support, which three of the rules rely on, is alpha; `scripts/__tests__/oxlint-config.test.mjs` checks that they still fire. `eslint` stays in the lockfile only as a peer dependency of the two `eslint-plugin-*` packages, and nothing runs it
 - `@types/node` — Matches the Node major in `.nvmrc`. Dependabot is told to ignore its major versions, so it keeps the types current within that line; moving to a new Node major means changing `.nvmrc` and `@types/node` together, by hand
 
 `react`, `react-dom`, and `typescript` currently use `^` ranges rather than exact pins. Unpinned packages allow patch and minor updates for utilities and non-critical dependencies.
@@ -707,10 +705,9 @@ If you see that on a Dependabot PR, run `npm install` on the branch and commit t
 
 #### Dependency install scripts
 
-The npm that ships with Node 26 skips dependencies' install scripts unless `allowScripts` in `package.json` approves them, and warns about any it has no entry for. The project's own `postinstall` (the lockfile shaker above) is not affected. Two dependencies have install scripts on Linux, and both are denied deliberately, because neither does anything the build needs:
+The npm that ships with Node 26 skips dependencies' install scripts unless `allowScripts` in `package.json` approves them, and warns about any it has no entry for. The project's own `postinstall` (the lockfile shaker above) is not affected. One dependency has an install script on Linux, and it is denied deliberately, because it does nothing the build needs:
 
 - `esbuild` — `install.js` validates the platform binary, which already arrives as an optional dependency
-- `unrs-resolver` — `napi-postinstall … check` only verifies that its native binding is present
 
 When an install warns about a new package, read its script before deciding, then record the decision with `npm install-scripts approve <pkg>` or `npm install-scripts deny <pkg>`. Older npm versions ignore the field.
 
@@ -772,10 +769,10 @@ npm run build
 # Check for type errors
 npx tsc --noEmit
 
-# May indicate issues not caught by ESLint
+# May indicate issues not caught by Oxlint
 ```
 
-### ESLint Errors
+### Lint Errors
 
 ```bash
 # View all issues

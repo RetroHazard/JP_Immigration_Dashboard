@@ -1182,9 +1182,8 @@ names every series, and that the graphic carries its `aria-label`.
 
 **Some critical dependencies are pinned to exact versions:**
 
-- **Next.js ecosystem:** `next`, `@next/third-parties`, `@next/eslint-plugin-next`, `eslint-config-next`
-- **Type safety (linting):** `@typescript-eslint/eslint-plugin`, `@typescript-eslint/parser`
-- **Code quality:** `eslint`
+- **Next.js ecosystem:** `next`, `@next/third-parties`
+- **Code quality:** `oxlint`
 
 `react`, `react-dom`, and `typescript` currently use `^` caret ranges rather than exact pins.
 

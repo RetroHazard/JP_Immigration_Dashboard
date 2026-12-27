@@ -132,7 +132,7 @@ Use clear, descriptive commit messages:
 
 ### Code Style
 
-- **ESLint + Prettier** — Automatically enforces code style
+- **Oxlint + Prettier** — Automatically enforces code style
 - **Import sorting** — Use `simple-import-sort` plugin
 - **Tailwind CSS** — Use utility classes for styling (avoid inline styles)
 - **React components** — Use functional components with hooks

@@ -246,7 +246,7 @@ or show a single half-yearly snapshot, picked with the same range control.
 
 ### Development Tools:
 - `Claude Code` – AI-assisted code review and refactoring
-- `ESLint` – Code Linting with TypeScript support
+- `Oxlint` – Code Linting with TypeScript support
 - `Prettier` – Code Formatting
 - `lockfile-shaker` – Package-lock optimization
 

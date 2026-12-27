@@ -158,7 +158,7 @@ straight off the edge of the chart.
   routes. `public/manifest.webmanifest` is English for the same reason, and
   duplicates `meta.*` rather than reading it, because it's a static JSON file.
 - **Proper nouns** — "e-Stat", "RetroHazard", the "JP" logo mark — are
-  allow-listed in `eslint.config.mjs` and stay as they are.
+  allow-listed in `.oxlintrc.json` and stay as they are.
 
 ## How it fits together
 
@@ -208,8 +208,8 @@ formatters.percent(75);                              // 75.0%
 formatters.mediumDate(date);                         // Sep 22, 2026 / 2026年9月22日
 ```
 
-Two ESLint rules keep new hardcoded text out: `react/jsx-no-literals` catches
-text children, and a `no-restricted-syntax` rule catches string literals in
+Two Oxlint rules keep new hardcoded text out: `react/jsx-no-literals` catches
+text children, and `local/no-hardcoded-a11y-text` catches string literals in
 `aria-label`, `title`, `placeholder`, and `alt`.
 
 ## Current state
